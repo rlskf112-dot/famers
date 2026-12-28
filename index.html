@@ -8,8 +8,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>스마트 영농일지</title>
   <link rel="manifest" href="./manifest.json" />
-<link rel="apple-touch-icon" href="./icon-192.png" />
-<meta name="theme-color" content="#2e7d32" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="theme-color" content="#2e7d32" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -25,7 +25,7 @@
       --radius: 14px;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -254,6 +254,12 @@
       border-radius: 8px;
     }
 
+    .btn-danger-full {
+      background: #fee2e2;
+      color: var(--danger);
+      border: 1px solid #fca5a5;
+    }
+
     .photo-preview {
       margin-top: 10px;
       display: flex;
@@ -418,7 +424,7 @@
       font-size: 0.95rem;
     }
 
-    #authScreen {
+    #authScreen, #recoveryScreen {
       max-width: 420px;
       margin: 48px auto;
       padding: 0 16px;
@@ -444,8 +450,32 @@
       font-size: 0.92rem;
     }
 
+    .auth-links {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .text-link-btn {
+      background: none;
+      border: none;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .legal-link {
+      color: var(--muted);
+      font-size: 0.84rem;
+      text-decoration: underline;
+    }
+
     @media print {
-      header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-export, #quickFarmEditBar, #authScreen {
+      header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-export, #quickFarmEditBar, #authScreen, #recoveryScreen {
         display: none !important;
       }
       body {
@@ -476,7 +506,7 @@
         <label class="field-label" for="authEmail">이메일</label>
         <input type="email" id="authEmail" placeholder="example@email.com" autocomplete="email" />
       </div>
-      <div style="margin-bottom: 14px;">
+      <div id="authPasswordWrap" style="margin-bottom: 14px;">
         <label class="field-label" for="authPassword">비밀번호</label>
         <input type="password" id="authPassword" placeholder="6자리 이상 입력" autocomplete="current-password" />
       </div>
@@ -485,11 +515,31 @@
         <input type="text" id="authFarmName" placeholder="예: 전설의농부 농장" />
       </div>
       <button type="button" class="btn btn-primary" id="authSubmitBtn">로그인</button>
-      <div style="margin-top: 12px; text-align: center;">
-        <button type="button" id="toggleAuthModeBtn" style="background:none;border:none;color:var(--primary-dark);font-weight:700;font-size:0.9rem;cursor:pointer;">
-          처음이신가요? 회원가입하기
-        </button>
+
+      <div class="auth-links">
+        <button type="button" class="text-link-btn" id="forgotPasswordBtn">비밀번호를 잊으셨나요?</button>
+        <button type="button" class="text-link-btn" id="toggleAuthModeBtn">처음이신가요? 회원가입하기</button>
+        <a href="./privacy.html" target="_blank" rel="noopener noreferrer" class="legal-link">개인정보처리방침 및 이용약관</a>
       </div>
+    </div>
+  </div>
+
+  <!-- 비밀번호 재설정 화면 -->
+  <div id="recoveryScreen" style="display:none;">
+    <div class="auth-logo">🔐</div>
+    <h1 class="auth-title">새 비밀번호 설정</h1>
+    <p class="auth-sub">계정에서 사용할 새 비밀번호를 입력해 주세요.</p>
+
+    <div class="card">
+      <div style="margin-bottom: 12px;">
+        <label class="field-label" for="newPasswordInput">새 비밀번호</label>
+        <input type="password" id="newPasswordInput" placeholder="6자리 이상 입력" autocomplete="new-password" />
+      </div>
+      <div style="margin-bottom: 14px;">
+        <label class="field-label" for="confirmPasswordInput">새 비밀번호 확인</label>
+        <input type="password" id="confirmPasswordInput" placeholder="다시 한 번 입력" autocomplete="new-password" />
+      </div>
+      <button type="button" class="btn btn-primary" id="updatePasswordBtn">비밀번호 변경하기</button>
     </div>
   </div>
 
@@ -598,7 +648,13 @@
         <div class="card">
           <div class="section-title">계정 정보</div>
           <div id="accountEmailText" style="font-size:0.95rem;margin-bottom:10px;color:#374151;"></div>
-          <button type="button" class="btn btn-secondary" id="logoutBtn">로그아웃</button>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button type="button" class="btn btn-secondary" id="logoutBtn">로그아웃</button>
+            <button type="button" class="btn btn-danger-full" id="deleteAccountBtn">회원 탈퇴 (계정 및 데이터 삭제)</button>
+          </div>
+          <div style="margin-top:10px;">
+            <a href="./privacy.html" target="_blank" rel="noopener noreferrer" class="legal-link">개인정보처리방침 및 이용약관 보기</a>
+          </div>
         </div>
 
         <div class="card">
@@ -653,6 +709,7 @@
   <script>
     const SUPABASE_URL = "https://skszjktqoexrkqxhezae.supabase.co";
     const SUPABASE_KEY = "sb_publishable_MXRSoxCQYHAtxsUtcf_3TA_zAFLjOnV";
+    const APP_REDIRECT_URL = "https://rlskf112-dot.github.io/famers/";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let currentUser = null;
@@ -662,13 +719,14 @@
     let selectedWeather = "맑음";
     let selectedTask = "관수(물주기)";
     let selectedPhotoFile = null;
-    let isSignUpMode = false;
+    let authMode = "login"; // "login" | "signup" | "reset"
+    let isRecoveryMode = false;
 
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 2200);
+      setTimeout(() => t.classList.remove("show"), 2400);
     }
 
     function updateFarmNameUI() {
@@ -736,7 +794,6 @@
     async function loadUserData() {
       if (!currentUser) return;
 
-      // 1. 농장 이름 조회 (없으면 자동 생성)
       const { data: farmData } = await sb
         .from("farms")
         .select("farm_name")
@@ -751,7 +808,6 @@
       }
       updateFarmNameUI();
 
-      // 2. 구역 조회
       const { data: zoneData } = await sb
         .from("zones")
         .select("id, name")
@@ -759,7 +815,6 @@
       zones = zoneData || [];
       renderZones();
 
-      // 3. 일지 조회
       const { data: logData } = await sb
         .from("logs")
         .select("*")
@@ -809,46 +864,112 @@
       showToast("삭제되었습니다.");
     };
 
+    function syncAuthModeUI() {
+      const title = document.getElementById("authModeTitle");
+      const pwWrap = document.getElementById("authPasswordWrap");
+      const farmWrap = document.getElementById("authFarmWrap");
+      const submitBtn = document.getElementById("authSubmitBtn");
+      const forgotBtn = document.getElementById("forgotPasswordBtn");
+      const toggleBtn = document.getElementById("toggleAuthModeBtn");
+
+      if (authMode === "reset") {
+        title.textContent = "비밀번호 재설정 메일 발송";
+        pwWrap.style.display = "none";
+        farmWrap.style.display = "none";
+        submitBtn.textContent = "재설정 링크 보내기";
+        forgotBtn.style.display = "none";
+        toggleBtn.textContent = "로그인 화면으로 돌아가기";
+      } else if (authMode === "signup") {
+        title.textContent = "회원가입";
+        pwWrap.style.display = "block";
+        farmWrap.style.display = "block";
+        submitBtn.textContent = "가입하기";
+        forgotBtn.style.display = "inline-block";
+        toggleBtn.textContent = "이미 계정이 있으신가요? 로그인하기";
+      } else {
+        title.textContent = "로그인";
+        pwWrap.style.display = "block";
+        farmWrap.style.display = "none";
+        submitBtn.textContent = "로그인";
+        forgotBtn.style.display = "inline-block";
+        toggleBtn.textContent = "처음이신가요? 회원가입하기";
+      }
+    }
+
     function showAuthScreen() {
       document.getElementById("authScreen").style.display = "block";
+      document.getElementById("recoveryScreen").style.display = "none";
+      document.getElementById("appShell").style.display = "none";
+      syncAuthModeUI();
+    }
+
+    function showRecoveryScreen() {
+      document.getElementById("authScreen").style.display = "none";
+      document.getElementById("recoveryScreen").style.display = "block";
       document.getElementById("appShell").style.display = "none";
     }
 
     async function showAppShell(user) {
       currentUser = user;
       document.getElementById("authScreen").style.display = "none";
+      document.getElementById("recoveryScreen").style.display = "none";
       document.getElementById("appShell").style.display = "block";
       document.getElementById("accountEmailText").textContent = `로그인 계정: ${user.email}`;
-      document.getElementById("inputDate").value = new Date().toISOString().split("T")[0];
+      if (!document.getElementById("inputDate").value) {
+        document.getElementById("inputDate").value = new Date().toISOString().split("T")[0];
+      }
       await loadUserData();
     }
 
+    async function deleteOwnStoragePhotos(userId) {
+      const { data: files, error } = await sb.storage.from("farm-photos").list(userId, { limit: 1000 });
+      if (error || !files || files.length === 0) return;
+      const paths = files.filter(f => f.name).map(f => `${userId}/${f.name}`);
+      if (paths.length > 0) {
+        await sb.storage.from("farm-photos").remove(paths);
+      }
+    }
+
     function bindEvents() {
-      // 인증 모드 전환
-      document.getElementById("toggleAuthModeBtn").addEventListener("click", () => {
-        isSignUpMode = !isSignUpMode;
-        document.getElementById("authModeTitle").textContent = isSignUpMode ? "회원가입" : "로그인";
-        document.getElementById("authSubmitBtn").textContent = isSignUpMode ? "가입하기" : "로그인";
-        document.getElementById("authFarmWrap").style.display = isSignUpMode ? "block" : "none";
-        document.getElementById("toggleAuthModeBtn").textContent = isSignUpMode
-          ? "이미 계정이 있으신가요? 로그인하기"
-          : "처음이신가요? 회원가입하기";
+      document.getElementById("forgotPasswordBtn").addEventListener("click", () => {
+        authMode = "reset";
+        syncAuthModeUI();
       });
 
-      // 로그인 / 회원가입 실행
+      document.getElementById("toggleAuthModeBtn").addEventListener("click", () => {
+        authMode = authMode === "login" ? "signup" : "login";
+        syncAuthModeUI();
+      });
+
       document.getElementById("authSubmitBtn").addEventListener("click", async () => {
         const email = document.getElementById("authEmail").value.trim();
         const password = document.getElementById("authPassword").value;
         const btn = document.getElementById("authSubmitBtn");
 
-        if (!email || password.length < 6) {
-          showToast("이메일과 비밀번호(6자 이상)를 입력하세요.");
+        if (!email) {
+          showToast("이메일을 입력해 주세요.");
           return;
         }
 
         btn.disabled = true;
         try {
-          if (isSignUpMode) {
+          if (authMode === "reset") {
+            const { error } = await sb.auth.resetPasswordForEmail(email, {
+              redirectTo: APP_REDIRECT_URL
+            });
+            if (error) throw error;
+            showToast("비밀번호 재설정 메일을 보냈습니다.");
+            authMode = "login";
+            syncAuthModeUI();
+            return;
+          }
+
+          if (password.length < 6) {
+            showToast("비밀번호(6자 이상)를 입력하세요.");
+            return;
+          }
+
+          if (authMode === "signup") {
             const { data, error } = await sb.auth.signUp({ email, password });
             if (error) throw error;
             const initialFarm = document.getElementById("authFarmName").value.trim() || "우리 농장";
@@ -870,13 +991,74 @@
         }
       });
 
-      // 로그아웃
+      document.getElementById("updatePasswordBtn").addEventListener("click", async () => {
+        const nextPw = document.getElementById("newPasswordInput").value;
+        const confirmPw = document.getElementById("confirmPasswordInput").value;
+        const btn = document.getElementById("updatePasswordBtn");
+
+        if (nextPw.length < 6) {
+          showToast("새 비밀번호는 6자 이상이어야 합니다.");
+          return;
+        }
+        if (nextPw !== confirmPw) {
+          showToast("비밀번호 확인이 일치하지 않습니다.");
+          return;
+        }
+
+        btn.disabled = true;
+        try {
+          const { error } = await sb.auth.updateUser({ password: nextPw });
+          if (error) throw error;
+          isRecoveryMode = false;
+          document.getElementById("newPasswordInput").value = "";
+          document.getElementById("confirmPasswordInput").value = "";
+          showToast("비밀번호가 변경되었습니다!");
+          const { data: { session } } = await sb.auth.getSession();
+          if (session?.user) {
+            await showAppShell(session.user);
+          } else {
+            authMode = "login";
+            showAuthScreen();
+          }
+        } catch (err) {
+          showToast(err.message || "비밀번호 변경 실패");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
       document.getElementById("logoutBtn").addEventListener("click", async () => {
         await sb.auth.signOut();
         showToast("로그아웃되었습니다.");
       });
 
-      // 하단 탭 이동
+      document.getElementById("deleteAccountBtn").addEventListener("click", async () => {
+        if (!currentUser) return;
+        const firstOk = confirm("회원 탈퇴 시 계정, 농장 정보, 영농일지, 현장 사진이 모두 삭제됩니다. 계속할까요?");
+        if (!firstOk) return;
+        const secondOk = confirm("삭제된 데이터는 복구할 수 없습니다. 정말 탈퇴하시겠습니까?");
+        if (!secondOk) return;
+
+        const btn = document.getElementById("deleteAccountBtn");
+        btn.disabled = true;
+        try {
+          await deleteOwnStoragePhotos(currentUser.id);
+          const { error } = await sb.rpc("delete_own_account");
+          if (error) throw error;
+          await sb.auth.signOut();
+          currentUser = null;
+          logs = [];
+          zones = [];
+          showToast("계정과 데이터가 삭제되었습니다.");
+          authMode = "login";
+          showAuthScreen();
+        } catch (err) {
+          showToast(err.message || "탈퇴 처리 실패 (SQL 함수 설정을 확인해 주세요)");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
       document.querySelectorAll(".nav-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
@@ -888,7 +1070,6 @@
         });
       });
 
-      // 칩 선택
       document.querySelectorAll("#weatherChips .chip").forEach(btn => {
         btn.addEventListener("click", () => {
           document.querySelectorAll("#weatherChips .chip").forEach(c => c.classList.remove("selected"));
@@ -905,7 +1086,6 @@
         });
       });
 
-      // 사진 선택/삭제
       const inputPhoto = document.getElementById("inputPhoto");
       inputPhoto.addEventListener("change", (e) => {
         const file = e.target.files[0];
@@ -925,7 +1105,6 @@
         document.getElementById("photoPreviewWrap").style.display = "none";
       });
 
-      // 일지 저장
       document.getElementById("saveBtn").addEventListener("click", async () => {
         if (!currentUser) return;
         const logDate = document.getElementById("inputDate").value;
@@ -1009,11 +1188,9 @@
         }
       });
 
-      // 검색 / 필터
       document.getElementById("searchInput").addEventListener("input", renderLogs);
       document.getElementById("filterZone").addEventListener("change", renderLogs);
 
-      // 상단 농장 이름 바로 수정
       const quickBar = document.getElementById("quickFarmEditBar");
       const quickInput = document.getElementById("quickFarmInput");
 
@@ -1036,7 +1213,6 @@
         await saveFarmName(document.getElementById("farmNameInput").value);
       });
 
-      // 구역 추가
       document.getElementById("addZoneBtn").addEventListener("click", async () => {
         const val = document.getElementById("newZoneInput").value.trim();
         if (!val || !currentUser) return;
@@ -1059,7 +1235,6 @@
         showToast("새 품목이 추가되었습니다.");
       });
 
-      // CSV 내보내기
       document.getElementById("exportCsvBtn").addEventListener("click", () => {
         if (logs.length === 0) {
           showToast("내보낼 일지가 없습니다.");
@@ -1086,14 +1261,15 @@
 
     async function init() {
       bindEvents();
-      const { data: { session } } = await sb.auth.getSession();
-      if (session?.user) {
-        await showAppShell(session.user);
-      } else {
-        showAuthScreen();
-      }
 
-      sb.auth.onAuthStateChange(async (_event, session) => {
+      sb.auth.onAuthStateChange(async (event, session) => {
+        if (event === "PASSWORD_RECOVERY") {
+          isRecoveryMode = true;
+          showRecoveryScreen();
+          return;
+        }
+        if (isRecoveryMode) return;
+
         if (session?.user) {
           await showAppShell(session.user);
         } else {
@@ -1101,6 +1277,15 @@
           showAuthScreen();
         }
       });
+
+      const { data: { session } } = await sb.auth.getSession();
+      if (!isRecoveryMode) {
+        if (session?.user) {
+          await showAppShell(session.user);
+        } else {
+          showAuthScreen();
+        }
+      }
     }
 
     init();
