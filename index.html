@@ -539,7 +539,10 @@
         <label class="field-label" for="confirmPasswordInput">새 비밀번호 확인</label>
         <input type="password" id="confirmPasswordInput" placeholder="다시 한 번 입력" autocomplete="new-password" />
       </div>
-      <button type="button" class="btn btn-primary" id="updatePasswordBtn">비밀번호 변경하기</button>
+      <button type="button" class="btn btn-primary" id="updatePasswordBtn">비밀번호 변경하기</button
+                                                                                      <div style="margin-top: 12px; text-align: center;">
+  <button type="button" class="text-link-btn" id="cancelRecoveryBtn">로그인 화면으로 돌아가기</button>
+</div>
     </div>
   </div>
 
@@ -1026,7 +1029,11 @@
           btn.disabled = false;
         }
       });
-
+document.getElementById("cancelRecoveryBtn").addEventListener("click", () => {
+        isRecoveryMode = false;
+        authMode = "login";
+        showAuthScreen();
+      });
       document.getElementById("logoutBtn").addEventListener("click", async () => {
         await sb.auth.signOut();
         showToast("로그아웃되었습니다.");
