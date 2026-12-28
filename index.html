@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="스마트 영농일지" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>스마트 영농일지</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --primary: #2e7d32;
+      --primary-dark: #1b5e20;
+      --primary-light: #e8f5e9;
+      --bg: #f4f7f4;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --danger: #dc2626;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    header .farm-badge {
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    main {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      color: var(--primary-dark);
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+
+    .row-2 {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      width: 100%;
+    }
+
+    .row-2 > div {
+      flex: 1 1 0;
+      width: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="date"],
+    input[type="number"],
+    textarea,
+    select {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 0 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    select {
+      height: 46px;
+      line-height: normal;
+    }
+
+    input[type="date"] {
+      height: 54px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+
+    input[type="date"]::-webkit-date-and-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    input[type="date"]::-webkit-datetime-edit {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      padding: 0;
+      font-size: 1.22rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    textarea {
+      min-height: 92px;
+      padding: 12px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .chip {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #374151;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip.selected {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn:active {
+      opacity: 0.85;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #a5d6a7;
+    }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      width: auto;
+      border-radius: 8px;
+    }
+
+    .photo-preview {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .photo-preview img {
+      width: 88px;
+      height: 88px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .log-item {
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .log-date {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--primary-dark);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-right: 6px;
+      margin-bottom: 4px;
+    }
+
+    .badge-zone {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .badge-task {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .badge-weather {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .log-meta {
+      font-size: 0.9rem;
+      color: #374151;
+      margin: 6px 0;
+    }
+
+    .log-memo {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #1f2937;
+      white-space: pre-wrap;
+      margin-top: 6px;
+    }
+
+    .log-photo {
+      margin-top: 10px;
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .zone-manage-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .nav-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      padding: 6px 0;
+    }
+
+    .nav-btn .icon {
+      font-size: 1.25rem;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 82px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2937;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 12px;
+      font-size: 0.95rem;
+    }
+
+    #authScreen {
+      max-width: 420px;
+      margin: 48px auto;
+      padding: 0 16px;
+    }
+
+    .auth-logo {
+      text-align: center;
+      font-size: 2.8rem;
+      margin-bottom: 8px;
+    }
+
+    .auth-title {
+      text-align: center;
+      margin: 0 0 6px;
+      color: var(--primary-dark);
+      font-size: 1.5rem;
+    }
+
+    .auth-sub {
+      text-align: center;
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    @media print {
+      header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-export, #quickFarmEditBar, #authScreen {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      #tab-list {
+        display: block !important;
+      }
+      .log-item {
+        break-inside: avoid;
+        border: 1px solid #999;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 로그인 / 회원가입 화면 -->
+  <div id="authScreen" style="display:none;">
+    <div class="auth-logo">🌱</div>
+    <h1 class="auth-title">스마트 영농일지</h1>
+    <p class="auth-sub">농가별 안전 저장 · 언제 어디서나 기록</p>
+
+    <div class="card">
+      <div class="section-title" id="authModeTitle">로그인</div>
+      <div style="margin-bottom: 12px;">
+        <label class="field-label" for="authEmail">이메일</label>
+        <input type="email" id="authEmail" placeholder="example@email.com" autocomplete="email" />
+      </div>
+      <div style="margin-bottom: 14px;">
+        <label class="field-label" for="authPassword">비밀번호</label>
+        <input type="password" id="authPassword" placeholder="6자리 이상 입력" autocomplete="current-password" />
+      </div>
+      <div id="authFarmWrap" style="margin-bottom: 14px; display: none;">
+        <label class="field-label" for="authFarmName">농장 이름</label>
+        <input type="text" id="authFarmName" placeholder="예: 전설의농부 농장" />
+      </div>
+      <button type="button" class="btn btn-primary" id="authSubmitBtn">로그인</button>
+      <div style="margin-top: 12px; text-align: center;">
+        <button type="button" id="toggleAuthModeBtn" style="background:none;border:none;color:var(--primary-dark);font-weight:700;font-size:0.9rem;cursor:pointer;">
+          처음이신가요? 회원가입하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 메인 앱 화면 -->
+  <div id="appShell" style="display:none;">
+    <header>
+      <h1 onclick="showToast('새로고침 중...'); setTimeout(() => location.replace(location.pathname + '?t=' + Date.now()), 200);" title="눌러서 새로고침">🌱 스마트 영농일지</h1>
+      <button type="button" class="farm-badge" id="farmNameBadge" title="눌러서 농장 이름 수정">✏️ 우리 농장</button>
+    </header>
+
+    <main>
+      <div id="quickFarmEditBar" class="card" style="display:none;margin-bottom:12px;padding:12px;">
+        <label class="field-label" for="quickFarmInput">농장 이름 바로 수정</label>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="quickFarmInput" placeholder="예: 전설의농부 농장" style="flex:1;" />
+          <button type="button" class="btn btn-primary" id="quickFarmSaveBtn" style="width:76px;padding:10px;font-size:0.95rem;">확인</button>
+          <button type="button" class="btn btn-secondary" id="quickFarmCancelBtn" style="width:68px;padding:10px;font-size:0.95rem;">취소</button>
+        </div>
+      </div>
+
+      <section id="tab-write" class="tab-panel active">
+        <div class="card">
+          <div style="margin-bottom: 12px;">
+            <label class="field-label" for="inputDate">작업 날짜</label>
+            <input type="date" id="inputDate" />
+          </div>
+          <div>
+            <label class="field-label" for="inputTemp">기온 / 습도</label>
+            <input type="text" id="inputTemp" placeholder="예: 22℃ / 60%" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">날씨 선택</div>
+          <div class="chip-group" id="weatherChips">
+            <button type="button" class="chip selected" data-value="맑음">☀️ 맑음</button>
+            <button type="button" class="chip" data-value="흐림">☁️ 흐림</button>
+            <button type="button" class="chip" data-value="비">🌧️ 비</button>
+            <button type="button" class="chip" data-value="바람">💨 바람</button>
+            <button type="button" class="chip" data-value="눈">❄️ 눈</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">품목 / 구역 입력</div>
+          <input type="text" id="inputZone" list="zoneDatalist" placeholder="품목이나 구역을 직접 입력하세요 (예: 샤인머스캣, 자옥 거봉)" />
+          <datalist id="zoneDatalist"></datalist>
+        </div>
+
+        <div class="card">
+          <div class="section-title">작업 분류</div>
+          <div class="chip-group" id="taskChips">
+            <button type="button" class="chip selected" data-value="관수(물주기)">💧 관수</button>
+            <button type="button" class="chip" data-value="방제(약)">🧴 방제</button>
+            <button type="button" class="chip" data-value="시비(비료)">🌿 시비</button>
+            <button type="button" class="chip" data-value="전정/적과">✂️ 전정/적과</button>
+            <button type="button" class="chip" data-value="수확">🧺 수확</button>
+            <button type="button" class="chip" data-value="기타">📝 기타</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-2" style="margin-bottom: 12px;">
+            <div>
+              <label class="field-label" for="inputMaterial">사용 자재 / 약제</label>
+              <input type="text" id="inputMaterial" placeholder="예: 고토비료, 살균제" />
+            </div>
+            <div>
+              <label class="field-label" for="inputAmount">사용량 / 배수</label>
+              <input type="text" id="inputAmount" placeholder="예: 20L / 1000배" />
+            </div>
+          </div>
+
+          <label class="field-label" for="inputMemo">작업 내용 및 메모</label>
+          <textarea id="inputMemo" placeholder="생육 상태, 작업 내용, 특이사항 등을 기록하세요."></textarea>
+
+          <div style="margin-top: 12px;">
+            <label class="field-label" for="inputCost">비용 메모 (선택, 원)</label>
+            <input type="number" id="inputCost" placeholder="예: 50000" />
+          </div>
+
+          <div style="margin-top: 14px;">
+            <label class="field-label" for="inputPhoto">현장 사진 첨부 (선택)</label>
+            <input type="file" id="inputPhoto" accept="image/*" capture="environment" />
+            <div class="photo-preview" id="photoPreviewWrap" style="display: none;">
+              <img id="photoPreview" alt="첨부 사진 미리보기" />
+              <button type="button" class="btn-danger" id="clearPhotoBtn">사진 삭제</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="saveBtn">✅ 영농일지 저장하기</button>
+      </section>
+
+      <section id="tab-list" class="tab-panel">
+        <div class="filter-bar">
+          <input type="text" id="searchInput" placeholder="구역, 작업, 자재, 메모 검색..." style="flex: 1;" />
+          <select id="filterZone" style="width: 130px;">
+            <option value="">전체 구역</option>
+          </select>
+        </div>
+        <div id="logListContainer"></div>
+      </section>
+
+      <section id="tab-export" class="tab-panel">
+        <div class="card">
+          <div class="section-title">계정 정보</div>
+          <div id="accountEmailText" style="font-size:0.95rem;margin-bottom:10px;color:#374151;"></div>
+          <button type="button" class="btn btn-secondary" id="logoutBtn">로그아웃</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title">내보내기 및 제출용 출력</div>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button type="button" class="btn btn-primary" id="exportCsvBtn">📥 엑셀(CSV) 파일 다운로드</button>
+            <button type="button" class="btn btn-secondary" id="printBtn">🖨️ 인쇄 / PDF로 저장</button>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--muted); margin: 10px 0 0;">
+            GAP·친환경 인증 제출이나 연간 작업 이력 관리용으로 활용할 수 있습니다.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="section-title">농장 정보 설정</div>
+          <label class="field-label" for="farmNameInput">농장 이름</label>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="farmNameInput" placeholder="예: 전설의농부 농장" />
+            <button type="button" class="btn btn-primary" id="saveFarmNameBtn" style="width: 90px; padding: 10px;">저장</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">품목 / 구역 관리</div>
+          <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+            <input type="text" id="newZoneInput" placeholder="예: 아람킹 하우스" />
+            <button type="button" class="btn btn-primary" id="addZoneBtn" style="width: 90px; padding: 10px;">추가</button>
+          </div>
+          <div id="zoneManageList"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-tab="tab-write">
+        <span class="icon">✍️</span>
+        <span>일지 작성</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tab-list">
+        <span class="icon">📋</span>
+        <span>일지 목록</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="tab-export">
+        <span class="icon">⚙️</span>
+        <span>내보내기/설정</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast">저장되었습니다!</div>
+
+  <script>
+    const SUPABASE_URL = "https://skszjktqoexrkqxhzzae.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_MXRSoxCQYHAtxsUtcf_3TA_zAFLjOnV";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+    let farmName = "우리 농장";
+    let zones = [];
+    let logs = [];
+    let selectedWeather = "맑음";
+    let selectedTask = "관수(물주기)";
+    let selectedPhotoFile = null;
+    let isSignUpMode = false;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+
+    function updateFarmNameUI() {
+      document.getElementById("farmNameBadge").textContent = `✏️ ${farmName}`;
+      document.getElementById("farmNameInput").value = farmName;
+    }
+
+    function renderZones() {
+      const datalist = document.getElementById("zoneDatalist");
+      const filterZone = document.getElementById("filterZone");
+      const manageList = document.getElementById("zoneManageList");
+
+      datalist.innerHTML = zones.map(z => `<option value="${z.name}"></option>`).join("");
+
+      const currentFilter = filterZone.value;
+      filterZone.innerHTML = `<option value="">전체 구역</option>` + zones.map(z => `<option value="${z.name}">${z.name}</option>`).join("");
+      filterZone.value = currentFilter;
+
+      manageList.innerHTML = zones.length
+        ? zones.map(z => `
+            <div class="zone-manage-item">
+              <span style="font-weight: 600;">${z.name}</span>
+              <button type="button" class="btn-danger" onclick="deleteZone('${z.id}')">삭제</button>
+            </div>
+          `).join("")
+        : `<div class="empty-state" style="padding:16px 8px;">등록된 품목 기록이 없습니다. 일지 작성에서 직접 입력하면 자동 저장됩니다.</div>`;
+    }
+
+    function renderLogs() {
+      const container = document.getElementById("logListContainer");
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const fZone = document.getElementById("filterZone").value;
+
+      const filtered = logs.filter(item => {
+        const matchZone = !fZone || item.zone === fZone;
+        const text = `${item.log_date} ${item.zone} ${item.task} ${item.material} ${item.memo}`.toLowerCase();
+        const matchQuery = !query || text.includes(query);
+        return matchZone && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">조건에 맞는 영농일지가 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <article class="log-item">
+          <div class="log-header">
+            <span class="log-date">📅 ${item.log_date} ${item.temp ? `(${item.temp})` : ""}</span>
+            <button type="button" class="btn-danger" onclick="deleteLog('${item.id}')">삭제</button>
+          </div>
+          <div>
+            <span class="badge badge-zone">${item.zone}</span>
+            <span class="badge badge-task">${item.task}</span>
+            <span class="badge badge-weather">${item.weather}</span>
+          </div>
+          ${item.material || item.amount ? `<div class="log-meta"><strong>자재/양:</strong> ${item.material || "-"} ${item.amount ? `/ ${item.amount}` : ""}</div>` : ""}
+          ${item.cost ? `<div class="log-meta"><strong>비용:</strong> ${Number(item.cost).toLocaleString()}원</div>` : ""}
+          ${item.memo ? `<div class="log-memo">${item.memo}</div>` : ""}
+          ${item.photo_url ? `<img src="${item.photo_url}" class="log-photo" alt="작업 사진" />` : ""}
+        </article>
+      `).join("");
+    }
+
+    async function loadUserData() {
+      if (!currentUser) return;
+
+      // 1. 농장 이름 조회 (없으면 자동 생성)
+      const { data: farmData } = await sb
+        .from("farms")
+        .select("farm_name")
+        .eq("id", currentUser.id)
+        .maybeSingle();
+
+      if (farmData && farmData.farm_name) {
+        farmName = farmData.farm_name;
+      } else {
+        farmName = "우리 농장";
+        await sb.from("farms").upsert({ id: currentUser.id, farm_name: farmName });
+      }
+      updateFarmNameUI();
+
+      // 2. 구역 조회
+      const { data: zoneData } = await sb
+        .from("zones")
+        .select("id, name")
+        .order("created_at", { ascending: false });
+      zones = zoneData || [];
+      renderZones();
+
+      // 3. 일지 조회
+      const { data: logData } = await sb
+        .from("logs")
+        .select("*")
+        .order("log_date", { ascending: false })
+        .order("created_at", { ascending: false });
+      logs = logData || [];
+      renderLogs();
+    }
+
+    async function saveFarmName(newName) {
+      const val = newName.trim();
+      if (!val || !currentUser) return;
+      const { error } = await sb.from("farms").upsert({
+        id: currentUser.id,
+        farm_name: val,
+        updated_at: new Date().toISOString()
+      });
+      if (error) {
+        showToast("농장 이름 저장 실패");
+        return;
+      }
+      farmName = val;
+      updateFarmNameUI();
+      showToast("농장 이름이 저장되었습니다.");
+    }
+
+    window.deleteZone = async function(id) {
+      const { error } = await sb.from("zones").delete().eq("id", id);
+      if (error) {
+        showToast("품목 삭제 실패");
+        return;
+      }
+      zones = zones.filter(z => z.id !== id);
+      renderZones();
+      showToast("품목이 삭제되었습니다.");
+    };
+
+    window.deleteLog = async function(id) {
+      if (!confirm("이 영농일지를 삭제할까요?")) return;
+      const { error } = await sb.from("logs").delete().eq("id", id);
+      if (error) {
+        showToast("일지 삭제 실패");
+        return;
+      }
+      logs = logs.filter(l => l.id !== id);
+      renderLogs();
+      showToast("삭제되었습니다.");
+    };
+
+    function showAuthScreen() {
+      document.getElementById("authScreen").style.display = "block";
+      document.getElementById("appShell").style.display = "none";
+    }
+
+    async function showAppShell(user) {
+      currentUser = user;
+      document.getElementById("authScreen").style.display = "none";
+      document.getElementById("appShell").style.display = "block";
+      document.getElementById("accountEmailText").textContent = `로그인 계정: ${user.email}`;
+      document.getElementById("inputDate").value = new Date().toISOString().split("T")[0];
+      await loadUserData();
+    }
+
+    function bindEvents() {
+      // 인증 모드 전환
+      document.getElementById("toggleAuthModeBtn").addEventListener("click", () => {
+        isSignUpMode = !isSignUpMode;
+        document.getElementById("authModeTitle").textContent = isSignUpMode ? "회원가입" : "로그인";
+        document.getElementById("authSubmitBtn").textContent = isSignUpMode ? "가입하기" : "로그인";
+        document.getElementById("authFarmWrap").style.display = isSignUpMode ? "block" : "none";
+        document.getElementById("toggleAuthModeBtn").textContent = isSignUpMode
+          ? "이미 계정이 있으신가요? 로그인하기"
+          : "처음이신가요? 회원가입하기";
+      });
+
+      // 로그인 / 회원가입 실행
+      document.getElementById("authSubmitBtn").addEventListener("click", async () => {
+        const email = document.getElementById("authEmail").value.trim();
+        const password = document.getElementById("authPassword").value;
+        const btn = document.getElementById("authSubmitBtn");
+
+        if (!email || password.length < 6) {
+          showToast("이메일과 비밀번호(6자 이상)를 입력하세요.");
+          return;
+        }
+
+        btn.disabled = true;
+        try {
+          if (isSignUpMode) {
+            const { data, error } = await sb.auth.signUp({ email, password });
+            if (error) throw error;
+            const initialFarm = document.getElementById("authFarmName").value.trim() || "우리 농장";
+            if (data.user && data.session) {
+              await sb.from("farms").upsert({ id: data.user.id, farm_name: initialFarm });
+              showToast("가입 및 로그인 완료!");
+            } else {
+              showToast("가입 완료! 이메일 인증 후 로그인해 주세요.");
+            }
+          } else {
+            const { error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            showToast("로그인되었습니다!");
+          }
+        } catch (err) {
+          showToast(err.message || "인증 중 오류가 발생했습니다.");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // 로그아웃
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        await sb.auth.signOut();
+        showToast("로그아웃되었습니다.");
+      });
+
+      // 하단 탭 이동
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(btn.dataset.tab).classList.add("active");
+          if (btn.dataset.tab === "tab-list") renderLogs();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      // 칩 선택
+      document.querySelectorAll("#weatherChips .chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#weatherChips .chip").forEach(c => c.classList.remove("selected"));
+          btn.classList.add("selected");
+          selectedWeather = btn.dataset.value;
+        });
+      });
+
+      document.querySelectorAll("#taskChips .chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#taskChips .chip").forEach(c => c.classList.remove("selected"));
+          btn.classList.add("selected");
+          selectedTask = btn.dataset.value;
+        });
+      });
+
+      // 사진 선택/삭제
+      const inputPhoto = document.getElementById("inputPhoto");
+      inputPhoto.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        selectedPhotoFile = file;
+        const reader = new FileReader();
+        reader.onload = () => {
+          document.getElementById("photoPreview").src = reader.result;
+          document.getElementById("photoPreviewWrap").style.display = "flex";
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("clearPhotoBtn").addEventListener("click", () => {
+        selectedPhotoFile = null;
+        inputPhoto.value = "";
+        document.getElementById("photoPreviewWrap").style.display = "none";
+      });
+
+      // 일지 저장
+      document.getElementById("saveBtn").addEventListener("click", async () => {
+        if (!currentUser) return;
+        const logDate = document.getElementById("inputDate").value;
+        if (!logDate) {
+          showToast("날짜를 선택해 주세요.");
+          return;
+        }
+
+        const saveBtn = document.getElementById("saveBtn");
+        saveBtn.disabled = true;
+        saveBtn.textContent = "저장 중...";
+
+        try {
+          const zVal = document.getElementById("inputZone").value.trim() || "미지정";
+          if (zVal !== "미지정" && !zones.some(z => z.name === zVal)) {
+            const { data: newZone } = await sb
+              .from("zones")
+              .insert({ user_id: currentUser.id, name: zVal })
+              .select("id, name")
+              .single();
+            if (newZone) {
+              zones.unshift(newZone);
+              renderZones();
+            }
+          }
+
+          let photoUrl = "";
+          if (selectedPhotoFile) {
+            const ext = selectedPhotoFile.name.split(".").pop() || "jpg";
+            const filePath = `${currentUser.id}/${Date.now()}.${ext}`;
+            const { error: uploadError } = await sb.storage
+              .from("farm-photos")
+              .upload(filePath, selectedPhotoFile, { upsert: false });
+
+            if (!uploadError) {
+              const { data: urlData } = sb.storage.from("farm-photos").getPublicUrl(filePath);
+              photoUrl = urlData?.publicUrl || "";
+            }
+          }
+
+          const payload = {
+            user_id: currentUser.id,
+            log_date: logDate,
+            temp: document.getElementById("inputTemp").value.trim(),
+            weather: selectedWeather,
+            zone: zVal,
+            task: selectedTask,
+            material: document.getElementById("inputMaterial").value.trim(),
+            amount: document.getElementById("inputAmount").value.trim(),
+            memo: document.getElementById("inputMemo").value.trim(),
+            cost: Number(document.getElementById("inputCost").value) || 0,
+            photo_url: photoUrl
+          };
+
+          const { data: inserted, error } = await sb
+            .from("logs")
+            .insert(payload)
+            .select("*")
+            .single();
+
+          if (error) throw error;
+
+          logs.unshift(inserted);
+          renderLogs();
+
+          document.getElementById("inputTemp").value = "";
+          document.getElementById("inputMaterial").value = "";
+          document.getElementById("inputAmount").value = "";
+          document.getElementById("inputMemo").value = "";
+          document.getElementById("inputCost").value = "";
+          selectedPhotoFile = null;
+          inputPhoto.value = "";
+          document.getElementById("photoPreviewWrap").style.display = "none";
+
+          showToast("영농일지가 저장되었습니다! ✅");
+        } catch (err) {
+          showToast(err.message || "저장 중 오류가 발생했습니다.");
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "✅ 영농일지 저장하기";
+        }
+      });
+
+      // 검색 / 필터
+      document.getElementById("searchInput").addEventListener("input", renderLogs);
+      document.getElementById("filterZone").addEventListener("change", renderLogs);
+
+      // 상단 농장 이름 바로 수정
+      const quickBar = document.getElementById("quickFarmEditBar");
+      const quickInput = document.getElementById("quickFarmInput");
+
+      document.getElementById("farmNameBadge").addEventListener("click", () => {
+        quickInput.value = farmName;
+        quickBar.style.display = quickBar.style.display === "none" ? "block" : "none";
+        if (quickBar.style.display === "block") quickInput.focus();
+      });
+
+      document.getElementById("quickFarmSaveBtn").addEventListener("click", async () => {
+        await saveFarmName(quickInput.value);
+        quickBar.style.display = "none";
+      });
+
+      document.getElementById("quickFarmCancelBtn").addEventListener("click", () => {
+        quickBar.style.display = "none";
+      });
+
+      document.getElementById("saveFarmNameBtn").addEventListener("click", async () => {
+        await saveFarmName(document.getElementById("farmNameInput").value);
+      });
+
+      // 구역 추가
+      document.getElementById("addZoneBtn").addEventListener("click", async () => {
+        const val = document.getElementById("newZoneInput").value.trim();
+        if (!val || !currentUser) return;
+        if (zones.some(z => z.name === val)) {
+          showToast("이미 등록된 품목입니다.");
+          return;
+        }
+        const { data, error } = await sb
+          .from("zones")
+          .insert({ user_id: currentUser.id, name: val })
+          .select("id, name")
+          .single();
+        if (error) {
+          showToast("품목 추가 실패");
+          return;
+        }
+        zones.unshift(data);
+        document.getElementById("newZoneInput").value = "";
+        renderZones();
+        showToast("새 품목이 추가되었습니다.");
+      });
+
+      // CSV 내보내기
+      document.getElementById("exportCsvBtn").addEventListener("click", () => {
+        if (logs.length === 0) {
+          showToast("내보낼 일지가 없습니다.");
+          return;
+        }
+        const headers = ["날짜", "기온/습도", "날씨", "구역", "작업분류", "사용 자재", "사용량/배수", "비용(원)", "메모"];
+        const rows = logs.map(l => [
+          l.log_date, l.temp, l.weather, l.zone, l.task, l.material, l.amount, l.cost, (l.memo || "").replace(/\n/g, " ")
+        ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+
+        const csv = "\uFEFF" + headers.join(",") + "\n" + rows.join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${farmName}_영농일지_${new Date().toISOString().split("T")[0]}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("CSV 파일이 다운로드되었습니다.");
+      });
+
+      document.getElementById("printBtn").addEventListener("click", () => window.print());
+    }
+
+    async function init() {
+      bindEvents();
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) {
+        await showAppShell(session.user);
+      } else {
+        showAuthScreen();
+      }
+
+      sb.auth.onAuthStateChange(async (_event, session) => {
+        if (session?.user) {
+          await showAppShell(session.user);
+        } else {
+          currentUser = null;
+          showAuthScreen();
+        }
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
