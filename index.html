@@ -586,10 +586,11 @@
           </div>
         </div>
 
-        <div class="card">
+       <div class="card">
           <div class="section-title">품목 / 구역 입력</div>
           <input type="text" id="inputZone" list="zoneDatalist" placeholder="품목이나 구역을 직접 입력하세요 (예: 샤인머스캣, 자옥 거봉)" />
           <datalist id="zoneDatalist"></datalist>
+          <div id="zoneQuickChips" class="chip-group" style="margin-top: 10px;"></div>
         </div>
 
         <div class="card">
@@ -745,22 +746,46 @@ function showToast(msg) {
       document.getElementById("farmNameInput").value = farmName;
     }
 
+function syncZoneChipSelection() {
+      const currentVal = document.getElementById("inputZone").value.trim();
+      document.querySelectorAll("#zoneQuickChips .chip").forEach(btn => {
+        btn.classList.toggle("selected", btn.dataset.value === currentVal);
+      });
+    }
+
     function renderZones() {
       const datalist = document.getElementById("zoneDatalist");
       const filterZone = document.getElementById("filterZone");
       const manageList = document.getElementById("zoneManageList");
+      const quickChips = document.getElementById("zoneQuickChips");
 
-      datalist.innerHTML = zones.map(z => `<option value="${z.name}"></option>`).join("");
+      datalist.innerHTML = zones.map(z => `<option value="${escapeHtml(z.name)}"></option>`).join("");
 
       const currentFilter = filterZone.value;
-      filterZone.innerHTML = `<option value="">전체 구역</option>` + zones.map(z => `<option value="${z.name}">${z.name}</option>`).join("");
+      filterZone.innerHTML = `<option value="">전체 구역</option>` + zones.map(z => `<option value="${escapeHtml(z.name)}">${escapeHtml(z.name)}</option>`).join("");
       filterZone.value = currentFilter;
+
+      if (quickChips) {
+        quickChips.innerHTML = zones.length
+          ? zones.map(z => `
+              <button type="button" class="chip" data-value="${escapeHtml(z.name)}">${escapeHtml(z.name)}</button>
+            `).join("")
+          : `<span style="font-size:0.85rem;color:var(--muted);">아직 저장된 구역이 없습니다. 입력 후 저장하면 여기에 쌓입니다.</span>`;
+
+        quickChips.querySelectorAll(".chip").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.getElementById("inputZone").value = btn.dataset.value;
+            syncZoneChipSelection();
+          });
+        });
+        syncZoneChipSelection();
+      }
 
       manageList.innerHTML = zones.length
         ? zones.map(z => `
             <div class="zone-manage-item">
-              <span style="font-weight: 600;">${z.name}</span>
-              <button type="button" class="btn-danger" onclick="deleteZone('${z.id}')">삭제</button>
+              <span style="font-weight: 600;">${escapeHtml(z.name)}</span>
+              <button type="button" class="btn-danger" onclick="deleteZone('${escapeHtml(z.id)}')">삭제</button>
             </div>
           `).join("")
         : `<div class="empty-state" style="padding:16px 8px;">등록된 품목 기록이 없습니다. 일지 작성에서 직접 입력하면 자동 저장됩니다.</div>`;
@@ -1208,7 +1233,7 @@ document.getElementById("cancelRecoveryBtn").addEventListener("click", () => {
 
       document.getElementById("searchInput").addEventListener("input", renderLogs);
       document.getElementById("filterZone").addEventListener("change", renderLogs);
-
+document.getElementById("inputZone").addEventListener("input", syncZoneChipSelection);
       const quickBar = document.getElementById("quickFarmEditBar");
       const quickInput = document.getElementById("quickFarmInput");
 
