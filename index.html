@@ -473,7 +473,50 @@
       font-size: 0.84rem;
       text-decoration: underline;
     }
+.modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
 
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-edit {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      width: auto;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-right: 6px;
+    }
     @media print {
       header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-export, #quickFarmEditBar, #authScreen, #recoveryScreen {
         display: none !important;
@@ -707,7 +750,79 @@
       </button>
     </nav>
   </div>
+<!-- 영농일지 수정 모달 -->
+  <div class="modal-backdrop" id="editLogModal" aria-hidden="true">
+    <div class="modal-box">
+      <div class="section-title" style="margin-bottom:14px;">✏️ 영농일지 수정</div>
+      <input type="hidden" id="editLogId" />
 
+      <div style="margin-bottom:10px;">
+        <label class="field-label" for="editDate">작업 날짜</label>
+        <input type="date" id="editDate" />
+      </div>
+
+      <div class="row-2" style="margin-bottom:10px;">
+        <div>
+          <label class="field-label" for="editTemp">기온 / 습도</label>
+          <input type="text" id="editTemp" placeholder="예: 22℃ / 60%" />
+        </div>
+        <div>
+          <label class="field-label" for="editWeather">날씨</label>
+          <select id="editWeather">
+            <option value="맑음">☀️ 맑음</option>
+            <option value="흐림">☁️ 흐림</option>
+            <option value="비">🌧️ 비</option>
+            <option value="바람">💨 바람</option>
+            <option value="눈">❄️ 눈</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2" style="margin-bottom:10px;">
+        <div>
+          <label class="field-label" for="editZone">품목 / 구역</label>
+          <input type="text" id="editZone" list="zoneDatalist" />
+        </div>
+        <div>
+          <label class="field-label" for="editTask">작업 분류</label>
+          <select id="editTask">
+            <option value="관수(물주기)">관수(물주기)</option>
+            <option value="방제(약)">방제(약)</option>
+            <option value="시비(비료)">시비(비료)</option>
+            <option value="전정/적과">전정/적과</option>
+            <option value="수확">수확</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-2" style="margin-bottom:10px;">
+        <div>
+          <label class="field-label" for="editMaterial">사용 자재 / 약제</label>
+          <input type="text" id="editMaterial" />
+        </div>
+        <div>
+          <label class="field-label" for="editAmount">사용량 / 배수</label>
+          <input type="text" id="editAmount" />
+        </div>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label class="field-label" for="editCost">비용 메모 (원)</label>
+        <input type="number" id="editCost" />
+      </div>
+
+      <div>
+        <label class="field-label" for="editMemo">작업 내용 및 메모</label>
+        <textarea id="editMemo"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="cancelEditLogBtn">취소</button>
+        <button type="button" class="btn btn-primary" id="saveEditLogBtn">수정 저장</button>
+      </div>
+    </div>
+  </div>
   <div class="toast" id="toast">저장되었습니다!</div>
 
   <script>
@@ -815,7 +930,10 @@ function renderLogs() {
       <article class="log-item">
         <div class="log-header">
           <span class="log-date">📅 ${escapeHtml(item.log_date)} ${item.temp ? `(${escapeHtml(item.temp)})` : ""}</span>
-          <button type="button" class="btn-danger" onclick="deleteLog('${escapeHtml(item.id)}')">삭제</button>
+         <div>
+  <button type="button" class="btn-edit" onclick="openEditLog('${escapeHtml(item.id)}')">수정</button>
+  <button type="button" class="btn-danger" onclick="deleteLog('${escapeHtml(item.id)}')">삭제</button>
+</div>
         </div>
         <div>
           <span class="badge badge-zone">${escapeHtml(item.zone)}</span>
@@ -902,7 +1020,31 @@ function renderLogs() {
       renderLogs();
       showToast("삭제되었습니다.");
     };
+function closeEditLogModal() {
+      const modal = document.getElementById("editLogModal");
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
 
+    window.openEditLog = function(id) {
+      const target = logs.find(l => String(l.id) === String(id));
+      if (!target) return;
+
+      document.getElementById("editLogId").value = target.id;
+      document.getElementById("editDate").value = target.log_date || "";
+      document.getElementById("editTemp").value = target.temp || "";
+      document.getElementById("editWeather").value = target.weather || "맑음";
+      document.getElementById("editZone").value = target.zone || "";
+      document.getElementById("editTask").value = target.task || "관수(물주기)";
+      document.getElementById("editMaterial").value = target.material || "";
+      document.getElementById("editAmount").value = target.amount || "";
+      document.getElementById("editCost").value = target.cost || 0;
+      document.getElementById("editMemo").value = target.memo || "";
+
+      const modal = document.getElementById("editLogModal");
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    };
     function syncAuthModeUI() {
       const title = document.getElementById("authModeTitle");
       const pwWrap = document.getElementById("authPasswordWrap");
@@ -1300,6 +1442,72 @@ document.getElementById("inputZone").addEventListener("input", syncZoneChipSelec
       });
 
       document.getElementById("printBtn").addEventListener("click", () => window.print());
+      document.getElementById("cancelEditLogBtn").addEventListener("click", closeEditLogModal);
+
+      document.getElementById("editLogModal").addEventListener("click", (e) => {
+        if (e.target.id === "editLogModal") closeEditLogModal();
+      });
+
+      document.getElementById("saveEditLogBtn").addEventListener("click", async () => {
+        if (!currentUser) return;
+        const id = document.getElementById("editLogId").value;
+        const logDate = document.getElementById("editDate").value;
+        if (!id || !logDate) {
+          showToast("날짜를 선택해 주세요.");
+          return;
+        }
+
+        const btn = document.getElementById("saveEditLogBtn");
+        btn.disabled = true;
+        btn.textContent = "저장 중...";
+
+        try {
+          const zVal = document.getElementById("editZone").value.trim() || "미지정";
+          if (zVal !== "미지정" && !zones.some(z => z.name === zVal)) {
+            const { data: newZone } = await sb
+              .from("zones")
+              .insert({ user_id: currentUser.id, name: zVal })
+              .select("id, name")
+              .single();
+            if (newZone) {
+              zones.unshift(newZone);
+              renderZones();
+            }
+          }
+
+          const updates = {
+            log_date: logDate,
+            temp: document.getElementById("editTemp").value.trim(),
+            weather: document.getElementById("editWeather").value,
+            zone: zVal,
+            task: document.getElementById("editTask").value,
+            material: document.getElementById("editMaterial").value.trim(),
+            amount: document.getElementById("editAmount").value.trim(),
+            cost: Number(document.getElementById("editCost").value) || 0,
+            memo: document.getElementById("editMemo").value.trim()
+          };
+
+          const { data: updated, error } = await sb
+            .from("logs")
+            .update(updates)
+            .eq("id", id)
+            .eq("user_id", currentUser.id)
+            .select("*")
+            .single();
+
+          if (error) throw error;
+
+          logs = logs.map(l => String(l.id) === String(id) ? updated : l);
+          renderLogs();
+          closeEditLogModal();
+          showToast("영농일지가 수정되었습니다! ✅");
+        } catch (err) {
+          showToast(err.message || "수정 중 오류가 발생했습니다.");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "수정 저장";
+        }
+      });
     }
 
     async function init() {
