@@ -613,8 +613,16 @@
             <input type="date" id="inputDate" />
           </div>
           <div>
-            <label class="field-label" for="inputTemp">기온 / 습도</label>
-            <input type="text" id="inputTemp" placeholder="예: 22℃ / 60%" />
+<div class="row-2">
+         <div>
+           <label class="field-label" for="inputTemp">기온 / 습도</label>
+           <input type="text" id="inputTemp" placeholder="예: 22℃ / 60%" />
+         </div>
+         <div>
+           <label class="field-label" for="inputBoilerTemp">보일러 온도</label>
+           <input type="text" id="inputBoilerTemp" placeholder="예: 15℃" />
+         </div>
+       </div>
           </div>
         </div>
 
@@ -761,23 +769,27 @@
         <input type="date" id="editDate" />
       </div>
 
-      <div class="row-2" style="margin-bottom:10px;">
-        <div>
-          <label class="field-label" for="editTemp">기온 / 습도</label>
-          <input type="text" id="editTemp" placeholder="예: 22℃ / 60%" />
-        </div>
-        <div>
-          <label class="field-label" for="editWeather">날씨</label>
-          <select id="editWeather">
-            <option value="맑음">☀️ 맑음</option>
-            <option value="흐림">☁️ 흐림</option>
-            <option value="비">🌧️ 비</option>
-            <option value="바람">💨 바람</option>
-            <option value="눈">❄️ 눈</option>
-          </select>
-        </div>
-      </div>
-
+<div class="row-2" style="margin-bottom:10px;">
+     <div>
+       <label class="field-label" for="editTemp">기온 / 습도</label>
+       <input type="text" id="editTemp" placeholder="예: 22℃ / 60%" />
+     </div>
+     <div>
+       <label class="field-label" for="editBoilerTemp">보일러 온도</label>
+       <input type="text" id="editBoilerTemp" placeholder="예: 15℃" />
+     </div>
+   </div>
+   <div style="margin-bottom:10px;">
+     <label class="field-label" for="editWeather">날씨</label>
+     <select id="editWeather">
+       <option value="맑음">☀️ 맑음</option>
+       <option value="흐림">☁️ 흐림</option>
+       <option value="비">🌧️ 비</option>
+       <option value="바람">💨 바람</option>
+       <option value="눈">❄️ 눈</option>
+     </select>
+   </div>
+ 
       <div class="row-2" style="margin-bottom:10px;">
         <div>
           <label class="field-label" for="editZone">품목 / 구역</label>
@@ -929,7 +941,7 @@ function renderLogs() {
     return `
       <article class="log-item">
         <div class="log-header">
-          <span class="log-date">📅 ${escapeHtml(item.log_date)} ${item.temp ? `(${escapeHtml(item.temp)})` : ""}</span>
+         <span class="log-date">📅 ${escapeHtml(item.log_date)} ${item.temp ? `(${escapeHtml(item.temp)})` : ""} ${item.boiler_temp ? `🔥 ${escapeHtml(item.boiler_temp)}` : ""}</span>
          <div>
   <button type="button" class="btn-edit" onclick="openEditLog('${escapeHtml(item.id)}')">수정</button>
   <button type="button" class="btn-danger" onclick="deleteLog('${escapeHtml(item.id)}')">삭제</button>
@@ -1033,6 +1045,7 @@ function closeEditLogModal() {
       document.getElementById("editLogId").value = target.id;
       document.getElementById("editDate").value = target.log_date || "";
       document.getElementById("editTemp").value = target.temp || "";
+      document.getElementById("editBoilerTemp").value = target.boiler_temp || "";
       document.getElementById("editWeather").value = target.weather || "맑음";
       document.getElementById("editZone").value = target.zone || "";
       document.getElementById("editTask").value = target.task || "관수(물주기)";
@@ -1334,6 +1347,7 @@ document.getElementById("cancelRecoveryBtn").addEventListener("click", () => {
             user_id: currentUser.id,
             log_date: logDate,
             temp: document.getElementById("inputTemp").value.trim(),
+            boiler_temp: document.getElementById("inputBoilerTemp").value.trim(),
             weather: selectedWeather,
             zone: zVal,
             task: selectedTask,
@@ -1362,6 +1376,7 @@ document.getElementById("cancelRecoveryBtn").addEventListener("click", () => {
           document.getElementById("inputCost").value = "";
           selectedPhotoFile = null;
           inputPhoto.value = "";
+          document.getElementById("inputBoilerTemp").value = "";
           document.getElementById("photoPreviewWrap").style.display = "none";
 
           showToast("영농일지가 저장되었습니다! ✅");
@@ -1425,11 +1440,10 @@ document.getElementById("inputZone").addEventListener("input", syncZoneChipSelec
           showToast("내보낼 일지가 없습니다.");
           return;
         }
-        const headers = ["날짜", "기온/습도", "날씨", "구역", "작업분류", "사용 자재", "사용량/배수", "비용(원)", "메모"];
-        const rows = logs.map(l => [
-          l.log_date, l.temp, l.weather, l.zone, l.task, l.material, l.amount, l.cost, (l.memo || "").replace(/\n/g, " ")
-        ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
-
+   const headers = ["날짜", "기온/습도", "보일러 온도", "날씨", "구역", "작업분류", "사용 자재", "사용량/배수", "비용(원)", "메모"];
+const rows = logs.map(l => [
+  l.log_date, l.temp, l.boiler_temp, l.weather, l.zone, l.task, l.material, l.amount, l.cost, (l.memo || "").replace(/\n/g, " ")
+].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
         const csv = "\uFEFF" + headers.join(",") + "\n" + rows.join("\n");
         const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
@@ -1478,6 +1492,7 @@ document.getElementById("inputZone").addEventListener("input", syncZoneChipSelec
           const updates = {
             log_date: logDate,
             temp: document.getElementById("editTemp").value.trim(),
+            boiler_temp: document.getElementById("editBoilerTemp").value.trim(),
             weather: document.getElementById("editWeather").value,
             zone: zVal,
             task: document.getElementById("editTask").value,
