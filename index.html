@@ -837,11 +837,10 @@ header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-pesticide, #tab-
   </div>
 
   <div style="background:#fff; border-radius:12px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
-  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
-      <h3 style="margin:0; font-size:16px; white-space:nowrap;">💬 전체 공유 게시판</h3>
-      <div style="display:flex; gap:6px; align-items:center; flex:1; min-width:210px; justify-content:flex-end;">
-        <input id="comm-author-search" type="text" placeholder="작성자 닉네임 검색" oninput="loadCommunityPosts()" style="width:140px; max-width:100%; padding:6px 10px; border:1px solid #ddd; border-radius:8px; font-size:13px; height:auto;">
-        <select id="comm-filter" onchange="loadCommunityPosts()" style="width:110px; flex-shrink:0; padding:6px 10px; border:1px solid #ddd; border-radius:8px; font-size:13px; height:auto;">
+<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:14px; font-weight:700; white-space:nowrap; flex-shrink:0;">💬 공유 게시판</h3>
+      <div style="display:flex; gap:6px; align-items:center; min-width:0; flex:1; justify-content:flex-end;">
+        <select id="comm-filter" onchange="loadCommunityPosts()" style="width:86px; flex-shrink:0; padding:6px 8px; border:1px solid #ddd; border-radius:8px; font-size:12px; height:34px;">
           <option value="전체">전체</option>
           <option value="정보공유">정보공유</option>
           <option value="병해충 제보">병해충 제보</option>
@@ -849,6 +848,7 @@ header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-pesticide, #tab-
           <option value="재배 팁">재배 팁</option>
           <option value="질문">질문</option>
         </select>
+        <input id="comm-author-search" type="text" placeholder="닉네임 검색" oninput="loadCommunityPosts()" style="width:96px; max-width:100%; min-width:0; padding:6px 8px; border:1px solid #ddd; border-radius:8px; font-size:12px; height:34px;">
       </div>
     </div>
     <div id="community-list" style="display:flex; flex-direction:column; gap:10px;">
