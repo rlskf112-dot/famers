@@ -835,16 +835,19 @@ header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-pesticide, #tab-
   </div>
 
   <div style="background:#fff; border-radius:12px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
       <h3 style="margin:0; font-size:16px; white-space:nowrap;">💬 전체 공유 게시판</h3>
-      <select id="comm-filter" onchange="loadCommunityPosts()" style="width:120px; flex-shrink:0; padding:6px 10px; border:1px solid #ddd; border-radius:8px; font-size:13px;">
-        <option value="전체">전체</option>
-        <option value="정보공유">정보공유</option>
-        <option value="병해충 제보">병해충 제보</option>
-        <option value="방제·자재">방제·자재</option>
-        <option value="재배 팁">재배 팁</option>
-        <option value="질문">질문</option>
-      </select>
+      <div style="display:flex; gap:6px; align-items:center; flex:1; min-width:210px; justify-content:flex-end;">
+        <input id="comm-author-search" type="text" placeholder="작성자 닉네임 검색" oninput="loadCommunityPosts()" style="width:140px; max-width:100%; padding:6px 10px; border:1px solid #ddd; border-radius:8px; font-size:13px; height:auto;">
+        <select id="comm-filter" onchange="loadCommunityPosts()" style="width:110px; flex-shrink:0; padding:6px 10px; border:1px solid #ddd; border-radius:8px; font-size:13px; height:auto;">
+          <option value="전체">전체</option>
+          <option value="정보공유">정보공유</option>
+          <option value="병해충 제보">병해충 제보</option>
+          <option value="방제·자재">방제·자재</option>
+          <option value="재배 팁">재배 팁</option>
+          <option value="질문">질문</option>
+        </select>
+      </div>
     </div>
     <div id="community-list" style="display:flex; flex-direction:column; gap:10px;">
       <div style="text-align:center; color:#888; padding:20px;">불러오는 중...</div>
@@ -1970,10 +1973,11 @@ const voiceMemoBtn = document.getElementById("voiceMemoBtn");
     }
 
     init();
-   async function loadCommunityPosts() {
+async function loadCommunityPosts() {
       const listEl = document.getElementById("community-list");
       if (!listEl) return;
       const filter = document.getElementById("comm-filter")?.value || "전체";
+      const authorQuery = (document.getElementById("comm-author-search")?.value || "").trim().toLowerCase();
 
       let query = sb
         .from("community_posts")
@@ -1993,12 +1997,20 @@ const voiceMemoBtn = document.getElementById("voiceMemoBtn");
         listEl.innerHTML = `<div style="color:#c62828; padding:12px;">불러오기 실패: ${escapeHtml(error.message)}</div>`;
         return;
       }
-      if (!data || data.length === 0) {
-        listEl.innerHTML = `<div style="text-align:center; color:#888; padding:20px;">아직 등록된 글이 없습니다. 첫 글을 남겨 보세요!</div>`;
+
+      const filteredData = (data || []).filter(post => {
+        if (!authorQuery) return true;
+        return String(post.author_name || "익명 농가").toLowerCase().includes(authorQuery);
+      });
+
+      if (filteredData.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; color:#888; padding:20px;">${
+          authorQuery ? `'${escapeHtml(authorQuery)}' 작성자의 글이 없습니다.` : "아직 등록된 글이 없습니다. 첫 글을 남겨 보세요!"
+        }</div>`;
         return;
       }
 
-      listEl.innerHTML = data.map(post => {
+      listEl.innerHTML = filteredData.map(post => {
         const dateStr = new Date(post.created_at).toLocaleString("ko-KR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
         const canDelete = myId && post.user_id === myId;
         const safeId = escapeHtml(post.id);
