@@ -760,28 +760,28 @@ header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-pesticide, #tab-
         </div>
       </section>
       <!-- 커뮤니티 게시판 탭 -->
-<section id="tab-community" class="tab-panel" style=" max-width:600px; margin:0 auto; padding:12px;">
+<section id="tab-community" class="tab-panel" style="max-width:600px; margin:0 auto; padding:12px;">
   <div style="background:#fff; border-radius:12px; padding:16px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
     <h3 style="margin:0 0 12px 0; font-size:16px;">✍️ 정보 공유 글쓰기</h3>
-    <div style="display:flex; gap:8px; margin-bottom:8px;">
-      <select id="comm-category" style="padding:10px; border:1px solid #ddd; border-radius:8px; font-size:14px;">
+    <div style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
+      <select id="comm-category" style="width:130px; flex-shrink:0; padding:10px; border:1px solid #ddd; border-radius:8px; font-size:14px;">
         <option value="정보공유">정보공유</option>
         <option value="병해충 제보">병해충 제보</option>
         <option value="방제·자재">방제·자재</option>
         <option value="재배 팁">재배 팁</option>
         <option value="질문">질문</option>
       </select>
-      <input id="comm-author" type="text" placeholder="작성자(닉네임)" style="flex:1; padding:10px; border:1px solid #ddd; border-radius:8px; font-size:14px;">
+      <input id="comm-author" type="text" placeholder="작성자(닉네임)" style="flex:1; min-width:0; padding:10px; border:1px solid #ddd; border-radius:8px; font-size:14px;">
     </div>
     <input id="comm-title" type="text" placeholder="제목을 입력하세요" style="width:100%; box-sizing:border-box; padding:10px; border:1px solid #ddd; border-radius:8px; font-size:14px; margin-bottom:8px;">
     <textarea id="comm-content" rows="3" placeholder="병해충 발생 소식, 방제 팁, 궁금한 점 등을 자유롭게 공유하세요." style="width:100%; box-sizing:border-box; padding:10px; border:1px solid #ddd; border-radius:8px; font-size:14px; margin-bottom:10px;"></textarea>
- <button type="button" onclick="saveCommunityPost()" style="width:100%; padding:12px; background:#2e7d32; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer;">게시글 등록</button>
+    <button type="button" onclick="saveCommunityPost()" style="width:100%; padding:12px; background:#2e7d32; color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer;">게시글 등록</button>
   </div>
 
   <div style="background:#fff; border-radius:12px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h3 style="margin:0; font-size:16px;">💬 전체 공유 게시판</h3>
-      <select id="comm-filter" onchange="loadCommunityPosts()" style="padding:6px 10px; border:1px solid #ddd; border-radius:8px; font-size:13px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+      <h3 style="margin:0; font-size:16px; white-space:nowrap;">💬 전체 공유 게시판</h3>
+      <select id="comm-filter" onchange="loadCommunityPosts()" style="width:120px; flex-shrink:0; padding:6px 10px; border:1px solid #ddd; border-radius:8px; font-size:13px;">
         <option value="전체">전체</option>
         <option value="정보공유">정보공유</option>
         <option value="병해충 제보">병해충 제보</option>
