@@ -544,7 +544,22 @@ input[type="date"] {
       color: var(--primary-dark);
       cursor: pointer;
     }
+.voice-btn {
+   padding: 4px 10px;
+   font-size: 0.82rem;
+   font-weight: 700;
+   border-radius: 8px;
+   border: 1px solid #a5d6a7;
+   background: var(--primary-light);
+   color: var(--primary-dark);
+   cursor: pointer;
+ }
 
+ .voice-btn.listening {
+   background: #fee2e2;
+   border-color: #fca5a5;
+   color: var(--danger);
+ }
     .pesticide-result {
       border: 1px solid #e5e7eb;
       border-radius: 10px;
@@ -716,9 +731,11 @@ header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-pesticide, #tab-
             </div>
           </div>
 
-          <label class="field-label" for="inputMemo">작업 내용 및 메모</label>
-          <textarea id="inputMemo" placeholder="생육 상태, 작업 내용, 특이사항 등을 기록하세요."></textarea>
-
+<div class="label-row">
+         <label class="field-label" for="inputMemo" style="margin-bottom:0;">작업 내용 및 메모</label>
+         <button type="button" class="voice-btn" id="voiceMemoBtn">🎙️ 음성 입력</button>
+       </div>
+       <textarea id="inputMemo" placeholder="생육 상태, 작업 내용, 특이사항 등을 기록하세요."></textarea>
           <div style="margin-top: 12px;">
             <label class="field-label" for="inputCost">비용 메모 (선택, 원)</label>
             <input type="number" id="inputCost" placeholder="예: 50000" />
@@ -1789,7 +1806,67 @@ const rows = logs.map(l => [
         if (e.key === "Enter") searchPesticidesTab();
       });
     }
+const voiceMemoBtn = document.getElementById("voiceMemoBtn");
+   const memoTextarea = document.getElementById("inputMemo");
+   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
+   if (voiceMemoBtn && memoTextarea) {
+     if (!SpeechRecognition) {
+       voiceMemoBtn.style.display = "none";
+     } else {
+       let recognition = null;
+       let isListening = false;
+
+       const stopVoice = () => {
+         isListening = false;
+         voiceMemoBtn.classList.remove("listening");
+         voiceMemoBtn.textContent = "🎙️ 음성 입력";
+       };
+
+       voiceMemoBtn.addEventListener("click", () => {
+         if (isListening && recognition) {
+           recognition.stop();
+           return;
+         }
+
+         recognition = new SpeechRecognition();
+         recognition.lang = "ko-KR";
+         recognition.interimResults = false;
+         recognition.maxAlternatives = 1;
+
+         recognition.onstart = () => {
+           isListening = true;
+           voiceMemoBtn.classList.add("listening");
+           voiceMemoBtn.textContent = "⏹️ 듣는 중...";
+           showToast("말씀해 주세요. (한국어 인식)");
+         };
+
+         recognition.onresult = (event) => {
+           const transcript = event.results?.[0]?.[0]?.transcript?.trim();
+           if (!transcript) return;
+           const current = memoTextarea.value;
+           memoTextarea.value = current ? `${current} ${transcript}` : transcript;
+           memoTextarea.dispatchEvent(new Event("input"));
+           showToast("음성이 입력되었습니다.");
+         };
+
+         recognition.onerror = (event) => {
+           stopVoice();
+           if (event.error === "not-allowed") {
+             showToast("마이크 권한을 허용해 주세요.");
+           } else if (event.error !== "aborted") {
+             showToast("음성 인식에 실패했습니다. 다시 시도해 주세요.");
+           }
+         };
+
+         recognition.onend = () => {
+           stopVoice();
+         };
+
+         recognition.start();
+       });
+     }
+   }
     async function init() {
       bindEvents();
 
