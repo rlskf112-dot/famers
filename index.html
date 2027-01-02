@@ -290,7 +290,33 @@ input[type="date"] {
       gap: 8px;
       margin-bottom: 12px;
     }
+.cost-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
 
+    .cost-tab-btn {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #374151;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cost-tab-btn.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
     .log-item {
       border: 1px solid #e5e7eb;
       border-radius: 12px;
@@ -735,10 +761,22 @@ header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-pesticide, #tab-
          <label class="field-label" for="inputMemo" style="margin-bottom:0;">작업 내용 및 메모</label>
          <button type="button" class="voice-btn" id="voiceMemoBtn">🎙️ 음성 입력</button>
        </div>
-       <textarea id="inputMemo" placeholder="생육 상태, 작업 내용, 특이사항 등을 기록하세요."></textarea>
-          <div style="margin-top: 12px;">
-            <label class="field-label" for="inputCost">비용 메모 (선택, 원)</label>
-            <input type="number" id="inputCost" placeholder="예: 50000" />
+  <textarea id="inputMemo" placeholder="생육 상태, 작업 내용, 특이사항 등을 기록하세요."></textarea>
+  <div class="row-2" style="margin-top: 12px;">
+            <div>
+              <label class="field-label" for="inputCostCategory">비용 항목</label>
+              <select id="inputCostCategory">
+                <option value="농약">농약</option>
+                <option value="영양제">영양제</option>
+                <option value="자재비">자재비</option>
+                <option value="인건비">인건비</option>
+                <option value="기타" selected>기타</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="inputCost">비용 메모 (선택, 원)</label>
+              <input type="number" id="inputCost" placeholder="예: 50000" />
+            </div>
           </div>
 
           <div style="margin-top: 14px;">
@@ -754,12 +792,20 @@ header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-pesticide, #tab-
         <button type="button" class="btn btn-primary" id="saveBtn">✅ 영농일지 저장하기</button>
       </section>
 
-      <section id="tab-list" class="tab-panel">
+<section id="tab-list" class="tab-panel">
         <div class="filter-bar">
           <input type="text" id="searchInput" placeholder="구역, 작업, 자재, 메모 검색..." style="flex: 1;" />
           <select id="filterZone" style="width: 130px;">
             <option value="">전체 구역</option>
           </select>
+        </div>
+        <div class="cost-tabs" id="costCategoryTabs" role="tablist" aria-label="비용 메모 구분">
+          <button type="button" class="cost-tab-btn active" data-cost-cat="">전체</button>
+          <button type="button" class="cost-tab-btn" data-cost-cat="농약">농약</button>
+          <button type="button" class="cost-tab-btn" data-cost-cat="영양제">영양제</button>
+          <button type="button" class="cost-tab-btn" data-cost-cat="자재비">자재비</button>
+          <button type="button" class="cost-tab-btn" data-cost-cat="인건비">인건비</button>
+          <button type="button" class="cost-tab-btn" data-cost-cat="기타">기타</button>
         </div>
         <div id="logListContainer"></div>
       </section>
@@ -773,6 +819,7 @@ header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-pesticide, #tab-
           <p style="font-size:0.8rem;color:var(--muted);margin:0 0 10px;">
             ※ 참고용 정보입니다. 살포 전 제품 라벨의 작물·희석배수·안전사용기준을 꼭 확인하세요. 항목을 누르면 일지 작성 칸에 자동 입력됩니다.
           </p>
+       
           <div id="pesticideTabResults"></div>
         </div>
       </section>
@@ -940,9 +987,21 @@ header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-pesticide, #tab-
         </div>
       </div>
 
-      <div style="margin-bottom:10px;">
-        <label class="field-label" for="editCost">비용 메모 (원)</label>
-        <input type="number" id="editCost" />
+<div class="row-2" style="margin-bottom:10px;">
+        <div>
+          <label class="field-label" for="editCostCategory">비용 항목</label>
+          <select id="editCostCategory">
+            <option value="농약">농약</option>
+            <option value="영양제">영양제</option>
+            <option value="자재비">자재비</option>
+            <option value="인건비">인건비</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="editCost">비용 메모 (원)</label>
+          <input type="number" id="editCost" />
+        </div>
       </div>
 
       <div>
@@ -988,6 +1047,7 @@ header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-pesticide, #tab-
     let selectedWeather = "맑음";
     let selectedTask = "관수(물주기)";
     let selectedPhotoFile = null;
+    let selectedCostCategoryFilter = "";
     let authMode = "login"; // "login" | "signup" | "reset"
     let isRecoveryMode = false;
     
@@ -1056,19 +1116,27 @@ function syncZoneChipSelection() {
         : `<div class="empty-state" style="padding:16px 8px;">등록된 품목 기록이 없습니다. 일지 작성에서 직접 입력하면 자동 저장됩니다.</div>`;
     }
 
-   
+   function getLogCostCategory(item) {
+      if (item.cost_category) return item.cost_category;
+      const text = `${item.task || ""} ${item.material || ""} ${item.memo || ""}`;
+      if (/농약|살균제|살충제|방제/.test(text)) return "농약";
+      if (/영양제|비료|시비|고토|아미노/.test(text)) return "영양제";
+      if (/자재|봉지|끈|지주|하우스|필름/.test(text)) return "자재비";
+      if (/인건비|알바|인부|작업비|일당/.test(text)) return "인건비";
+      return "기타";
+    }
 function renderLogs() {
   const container = document.getElementById("logListContainer");
   const query = document.getElementById("searchInput").value.trim().toLowerCase();
   const fZone = document.getElementById("filterZone").value;
 
-  const filtered = logs.filter(item => {
+const filtered = logs.filter(item => {
     const matchZone = !fZone || item.zone === fZone;
+    const matchCostCat = !selectedCostCategoryFilter || getLogCostCategory(item) === selectedCostCategoryFilter;
     const text = `${item.log_date} ${item.zone} ${item.task} ${item.material} ${item.memo}`.toLowerCase();
     const matchQuery = !query || text.includes(query);
-    return matchZone && matchQuery;
+    return matchZone && matchCostCat && matchQuery;
   });
-
   if (filtered.length === 0) {
     container.innerHTML = `<div class="empty-state">조건에 맞는 영농일지가 없습니다.</div>`;
     return;
@@ -1091,7 +1159,7 @@ function renderLogs() {
           <span class="badge badge-weather">${escapeHtml(item.weather)}</span>
         </div>
         ${item.material || item.amount ? `<div class="log-meta"><strong>자재/양:</strong> ${escapeHtml(item.material || "-")} ${item.amount ? `/ ${escapeHtml(item.amount)}` : ""}</div>` : ""}
-        ${item.cost ? `<div class="log-meta"><strong>비용:</strong> ${Number(item.cost).toLocaleString()}원</div>` : ""}
+    ${item.cost ? `<div class="log-meta"><strong>비용:</strong> <span class="badge badge-task">${escapeHtml(getLogCostCategory(item))}</span> ${Number(item.cost).toLocaleString()}원</div>` : ""}
         ${item.memo ? `<div class="log-memo">${escapeHtml(item.memo)}</div>` : ""}
         ${safePhotoUrl ? `<img src="${safePhotoUrl}" class="log-photo" alt="작업 사진" />` : ""}
       </article>
@@ -1190,6 +1258,9 @@ function closeEditLogModal() {
       document.getElementById("editMaterial").value = target.material || "";
       document.getElementById("editAmount").value = target.amount || "";
       document.getElementById("editCost").value = target.cost || 0;
+      if (document.getElementById("editCostCategory")) {
+     document.getElementById("editCostCategory").value = getLogCostCategory(target);
+   }
       document.getElementById("editMemo").value = target.memo || "";
 
       const modal = document.getElementById("editLogModal");
@@ -1494,6 +1565,7 @@ document.getElementById("cancelRecoveryBtn").addEventListener("click", () => {
             material: document.getElementById("inputMaterial").value.trim(),
             amount: document.getElementById("inputAmount").value.trim(),
             memo: document.getElementById("inputMemo").value.trim(),
+            cost_category: document.getElementById("inputCostCategory")?.value || "기타",
             cost: Number(document.getElementById("inputCost").value) || 0,
             photo_url: photoUrl
           };
@@ -1533,6 +1605,14 @@ renderLogs();
 
       document.getElementById("searchInput").addEventListener("input", renderLogs);
       document.getElementById("filterZone").addEventListener("change", renderLogs);
+      document.querySelectorAll("#costCategoryTabs .cost-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#costCategoryTabs .cost-tab-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          selectedCostCategoryFilter = btn.dataset.costCat || "";
+          renderLogs();
+        });
+      });
 document.getElementById("inputZone").addEventListener("input", syncZoneChipSelection);
       const quickBar = document.getElementById("quickFarmEditBar");
       const quickInput = document.getElementById("quickFarmInput");
@@ -1641,6 +1721,7 @@ const rows = logs.map(l => [
             task: document.getElementById("editTask").value,
             material: document.getElementById("editMaterial").value.trim(),
             amount: document.getElementById("editAmount").value.trim(),
+            cost_category: document.getElementById("editCostCategory")?.value || "기타",
             cost: Number(document.getElementById("editCost").value) || 0,
             memo: document.getElementById("editMemo").value.trim()
           };
