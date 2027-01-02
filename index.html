@@ -761,36 +761,36 @@ header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-pesticide, #tab-
          <label class="field-label" for="inputMemo" style="margin-bottom:0;">작업 내용 및 메모</label>
          <button type="button" class="voice-btn" id="voiceMemoBtn">🎙️ 음성 입력</button>
        </div>
-  <textarea id="inputMemo" placeholder="생육 상태, 작업 내용, 특이사항 등을 기록하세요."></textarea>
-  <div class="row-2" style="margin-top: 12px;">
-            <div>
-<div style="margin-top: 12px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; background: #fafcfa;">
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;">
-              <label class="field-label" for="inputPhoto" style="margin-bottom: 0; white-space: nowrap; flex-shrink: 0;">현장 사진 첨부 (선택)</label>
-              <input type="file" id="inputPhoto" accept="image/*" style="width: auto; max-width: 148px; min-width: 0; height: auto; padding: 4px 0; border: none; background: transparent; font-size: 0.8rem; color: var(--muted); flex-shrink: 1; overflow: hidden;" />
-            </div>
-            <div class="photo-preview" id="photoPreviewWrap" style="display: none;">
-              <img id="photoPreview" alt="첨부 사진 미리보기" />
-              <button type="button" class="btn-danger" id="clearPhotoBtn">사진 삭제</button>
-            </div>
-          </div>
+<textarea id="inputMemo" placeholder="생육 상태, 작업 내용, 특이사항 등을 기록하세요."></textarea>
 
-          <div class="row-2" style="margin-top: 14px; margin-bottom: 20px;">
-            <div>
-              <label class="field-label" for="inputCostCategory">비용 항목</label>
-              <select id="inputCostCategory">
-                <option value="농약">농약</option>
-                <option value="영양제">영양제</option>
-                <option value="자재비">자재비</option>
-                <option value="인건비">인건비</option>
-                <option value="기타" selected>기타</option>
-              </select>
-            </div>
-            <div>
-              <label class="field-label" for="inputCost">비용 메모 (선택, 원)</label>
-              <input type="number" id="inputCost" placeholder="예: 50000" />
-            </div>
-          </div
+  <div style="margin-top: 12px; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; background: #fafcfa;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;">
+      <label class="field-label" for="inputPhoto" style="margin-bottom: 0; white-space: nowrap; flex-shrink: 0;">현장 사진 첨부 (선택)</label>
+      <input type="file" id="inputPhoto" accept="image/*" style="width: auto; max-width: 148px; min-width: 0; height: auto; padding: 4px 0; border: none; background: transparent; font-size: 0.8rem; color: var(--muted); flex-shrink: 1; overflow: hidden;" />
+    </div>
+    <div class="photo-preview" id="photoPreviewWrap" style="display: none;">
+      <img id="photoPreview" alt="첨부 사진 미리보기" />
+      <button type="button" class="btn-danger" id="clearPhotoBtn">사진 삭제</button>
+    </div>
+  </div>
+
+  <div class="row-2" style="margin-top: 14px; margin-bottom: 20px;">
+    <div>
+      <label class="field-label" for="inputCostCategory">비용 항목</label>
+      <select id="inputCostCategory">
+        <option value="농약">농약</option>
+        <option value="영양제">영양제</option>
+        <option value="자재비">자재비</option>
+        <option value="인건비">인건비</option>
+        <option value="기타" selected>기타</option>
+      </select>
+    </div>
+    <div>
+      <label class="field-label" for="inputCost">비용 메모 (선택, 원)</label>
+      <input type="number" id="inputCost" placeholder="예: 50000" />
+    </div>
+  </div>
+</div>
         <button type="button" class="btn btn-primary" id="saveBtn">✅ 영농일지 저장하기</button>
       </section>
 
