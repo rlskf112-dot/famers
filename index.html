@@ -764,6 +764,19 @@ header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-pesticide, #tab-
   <textarea id="inputMemo" placeholder="생육 상태, 작업 내용, 특이사항 등을 기록하세요."></textarea>
   <div class="row-2" style="margin-top: 12px;">
             <div>
+<div style="margin-top: 12px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;">
+              <label class="field-label" for="inputPhoto" style="margin-bottom: 0; white-space: nowrap; flex-shrink: 0;">현장 사진 첨부 (선택)</label>
+              <input type="file" id="inputPhoto" accept="image/*" style="width: auto; max-width: 148px; min-width: 0; height: auto; padding: 4px 0; border: none; background: transparent; font-size: 0.8rem; color: var(--muted); flex-shrink: 1; overflow: hidden;" />
+            </div>
+            <div class="photo-preview" id="photoPreviewWrap" style="display: none;">
+              <img id="photoPreview" alt="첨부 사진 미리보기" />
+              <button type="button" class="btn-danger" id="clearPhotoBtn">사진 삭제</button>
+            </div>
+          </div>
+
+          <div class="row-2" style="margin-top: 14px;">
+            <div>
               <label class="field-label" for="inputCostCategory">비용 항목</label>
               <select id="inputCostCategory">
                 <option value="농약">농약</option>
@@ -778,18 +791,6 @@ header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-pesticide, #tab-
               <input type="number" id="inputCost" placeholder="예: 50000" />
             </div>
           </div>
-
-<div style="margin-top: 14px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;">
-              <label class="field-label" for="inputPhoto" style="margin-bottom: 0; white-space: nowrap; flex-shrink: 0;">현장 사진 첨부 (선택)</label>
-             <input type="file" id="inputPhoto" accept="image/*" style="width: auto; max-width: 148px; min-width: 0; height: auto; padding: 4px 0; border: none; background: transparent; font-size: 0.8rem; color: var(--muted); flex-shrink: 1; overflow: hidden;" />
-            </div>
-            <div class="photo-preview" id="photoPreviewWrap" style="display: none;">
-              <img id="photoPreview" alt="첨부 사진 미리보기" />
-              <button type="button" class="btn-danger" id="clearPhotoBtn">사진 삭제</button>
-            </div>
-          </div>
-
         <button type="button" class="btn btn-primary" id="saveBtn">✅ 영농일지 저장하기</button>
       </section>
 
