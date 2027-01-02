@@ -1602,15 +1602,7 @@ renderLogs();
 
       document.getElementById("searchInput").addEventListener("input", renderLogs);
       document.getElementById("filterZone").addEventListener("change", renderLogs);
-      document.querySelectorAll("#costCategoryTabs .cost-tab-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("#costCategoryTabs .cost-tab-btn").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          selectedCostCategoryFilter = btn.dataset.costCat || "";
-          renderLogs();
-        });
-      });
-document.getElementById("inputZone").addEventListener("input", syncZoneChipSelection);
+    document.getElementById("inputZone").addEventListener("input", syncZoneChipSelection);
       const quickBar = document.getElementById("quickFarmEditBar");
       const quickInput = document.getElementById("quickFarmInput");
 
