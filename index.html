@@ -779,9 +779,11 @@ header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-pesticide, #tab-
             </div>
           </div>
 
-          <div style="margin-top: 14px;">
-            <label class="field-label" for="inputPhoto">현장 사진 첨부 (선택)</label>
-            <input type="file" id="inputPhoto" accept="image/*" capture="environment" />
+<div style="margin-top: 14px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+              <label class="field-label" for="inputPhoto" style="margin-bottom: 0; white-space: nowrap;">현장 사진 첨부 (선택)</label>
+              <input type="file" id="inputPhoto" accept="image/*" capture="environment" style="width: auto; max-width: 100%; height: auto; padding: 6px 0; border: none; background: transparent; font-size: 0.88rem;" />
+            </div>
             <div class="photo-preview" id="photoPreviewWrap" style="display: none;">
               <img id="photoPreview" alt="첨부 사진 미리보기" />
               <button type="button" class="btn-danger" id="clearPhotoBtn">사진 삭제</button>
