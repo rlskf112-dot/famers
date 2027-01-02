@@ -760,7 +760,7 @@ header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-pesticide, #tab-
         </div>
       </section>
       <!-- 커뮤니티 게시판 탭 -->
-<section id="tab-community" class="tab-panel" style="display:none; max-width:600px; margin:0 auto; padding:12px;">
+<section id="tab-community" class="tab-panel" style=" max-width:600px; margin:0 auto; padding:12px;">
   <div style="background:#fff; border-radius:12px; padding:16px; margin-bottom:14px; box-shadow:0 2px 8px rgba(0,0,0,0.06);">
     <h3 style="margin:0 0 12px 0; font-size:16px;">✍️ 정보 공유 글쓰기</h3>
     <div style="display:flex; gap:8px; margin-bottom:8px;">
@@ -852,7 +852,7 @@ header, .bottom-nav, .filter-bar, .btn-danger, #tab-write, #tab-pesticide, #tab-
         <span class="icon">🔍</span>
         <span>농약 검색</span>
       </button>
-  <button class="nav-btn" onclick="switchTab('community', this)"><span>💬</span><span>게시판</span></button>
+<button type="button" class="nav-btn" data-tab="tab-community"><span class="icon">💬</span><span>게시판</span></button>
       <button type="button" class="nav-btn" data-tab="tab-export">
         <span class="icon">⚙️</span>
         <span>내보내기/설정</span>
@@ -1382,6 +1382,7 @@ document.getElementById("cancelRecoveryBtn").addEventListener("click", () => {
           btn.classList.add("active");
           document.getElementById(btn.dataset.tab).classList.add("active");
           if (btn.dataset.tab === "tab-list") renderLogs();
+          if (btn.dataset.tab === "tab-community") loadCommunityPosts();
           if (btn.dataset.tab === "tab-pesticide") searchPesticidesTab();
           window.scrollTo({ top: 0, behavior: "smooth" });
         });
