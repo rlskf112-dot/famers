@@ -1968,59 +1968,109 @@ const voiceMemoBtn = document.getElementById("voiceMemoBtn");
 
     init();
 async function loadCommunityPosts() {
-      const listEl = document.getElementById("community-list");
-      if (!listEl) return;
-      const filter = document.getElementById("comm-filter")?.value || "전체";
-      const authorQuery = (document.getElementById("comm-author-search")?.value || "").trim().toLowerCase();
+  const listEl = document.getElementById("community-list");
+  if (!listEl) return;
+  const filter = document.getElementById("comm-filter")?.value || "전체";
+  const authorQuery = (document.getElementById("comm-author-search")?.value || "").trim().toLowerCase();
 
-      let query = sb
-        .from("community_posts")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(50);
+  let query = sb
+    .from("community_posts")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(50);
 
-      if (filter !== "전체") {
-        query = query.eq("category", filter);
-      }
+  if (filter !== "전체") {
+    query = query.eq("category", filter);
+  }
 
-      const { data: userData } = await sb.auth.getUser();
-      const myId = userData?.user?.id || null;
+  const { data: userData } = await sb.auth.getUser();
+  const myId = userData?.user?.id || null;
 
-      const { data, error } = await query;
-      if (error) {
-        listEl.innerHTML = `<div style="color:#c62828; padding:12px;">불러오기 실패: ${escapeHtml(error.message)}</div>`;
-        return;
-      }
+  const { data, error } = await query;
+  if (error) {
+    listEl.innerHTML = `<div style="color:#c62828; padding:12px;">불러오기 실패: ${escapeHtml(error.message)}</div>`;
+    return;
+  }
 
-      const filteredData = (data || []).filter(post => {
-        if (!authorQuery) return true;
-        return String(post.author_name || "익명 농가").toLowerCase().includes(authorQuery);
-      });
+  const filteredData = (data || []).filter(post => {
+    if (!authorQuery) return true;
+    return String(post.author_name || "익명 농가").toLowerCase().includes(authorQuery);
+  });
 
-      if (filteredData.length === 0) {
-        listEl.innerHTML = `<div style="text-align:center; color:#888; padding:20px;">${
-          authorQuery ? `'${escapeHtml(authorQuery)}' 작성자의 글이 없습니다.` : "아직 등록된 글이 없습니다. 첫 글을 남겨 보세요!"
-        }</div>`;
-        return;
-      }
+  if (filteredData.length === 0) {
+    listEl.innerHTML = `<div style="text-align:center; color:#888; padding:20px;">${
+      authorQuery ? `'${escapeHtml(authorQuery)}' 작성자의 글이 없습니다.` : "아직 등록된 글이 없습니다. 첫 글을 남겨 보세요!"
+    }</div>`;
+    return;
+  }
 
-      listEl.innerHTML = filteredData.map(post => {
-        const dateStr = new Date(post.created_at).toLocaleString("ko-KR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
-        const canDelete = myId && post.user_id === myId;
-        const safeId = escapeHtml(post.id);
-        return `
-          <div style="border:1px solid #eee; border-radius:10px; padding:12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-              <span style="font-size:12px; background:#e8f5e9; color:#2e7d32; padding:2px 8px; border-radius:12px; font-weight:bold;">${escapeHtml(post.category)}</span>
-              <span style="font-size:12px; color:#888;">${escapeHtml(post.author_name || "익명 농가")} · ${escapeHtml(dateStr)}</span>
-            </div>
-            <div style="font-weight:bold; font-size:15px; margin-bottom:6px;">${escapeHtml(post.title)}</div>
-            <div style="font-size:14px; color:#333; white-space:pre-wrap; line-height:1.45;">${escapeHtml(post.content)}</div>
-            ${canDelete ? `<div style="text-align:right; margin-top:8px;"><button type="button" onclick="deleteCommunityPost('${safeId}')" style="background:#ffebee; color:#c62828; border:none; border-radius:6px; padding:4px 10px; font-size:12px; cursor:pointer;">삭제</button></div>` : ""}
-          </div>
-        `;
-      }).join("");
+  const postIds = filteredData.map(p => p.id);
+  let commentsByPost = {};
+
+  if (postIds.length > 0) {
+    const { data: commentsData, error: commentsError } = await sb
+      .from("community_comments")
+      .select("*")
+      .in("post_id", postIds)
+      .order("created_at", { ascending: true });
+
+    if (!commentsError && commentsData) {
+      commentsByPost = commentsData.reduce((acc, c) => {
+        if (!acc[c.post_id]) acc[c.post_id] = [];
+        acc[c.post_id].push(c);
+        return acc;
+      }, {});
     }
+  }
+
+  const savedNick = escapeHtml(document.getElementById("comm-author")?.value.trim() || "");
+
+  listEl.innerHTML = filteredData.map(post => {
+    const dateStr = new Date(post.created_at).toLocaleString("ko-KR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+    const canDelete = myId && post.user_id === myId;
+    const safeId = escapeHtml(post.id);
+    const postComments = commentsByPost[post.id] || [];
+
+    const commentsHtml = postComments.map(c => {
+      const cDate = new Date(c.created_at).toLocaleString("ko-KR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+      const canDelComment = myId && c.user_id === myId;
+      return `
+        <div style="background:#f7f9f7; border-radius:8px; padding:8px 10px; font-size:13px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:3px;">
+            <span style="font-weight:700; color:#2e7d32;">${escapeHtml(c.author_name || "익명 농가")}</span>
+            <span style="font-size:11px; color:#888;">${escapeHtml(cDate)}</span>
+          </div>
+          <div style="color:#222; white-space:pre-wrap; line-height:1.4;">${escapeHtml(c.content)}</div>
+          ${canDelComment ? `<div style="text-align:right; margin-top:4px;"><button type="button" onclick="deleteCommunityComment('${escapeHtml(c.id)}')" style="background:none; border:none; color:#c62828; font-size:11px; cursor:pointer; padding:0;">댓글 삭제</button></div>` : ""}
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <div style="border:1px solid #eee; border-radius:10px; padding:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span style="font-size:12px; background:#e8f5e9; color:#2e7d32; padding:2px 8px; border-radius:12px; font-weight:bold;">${escapeHtml(post.category)}</span>
+          <span style="font-size:12px; color:#888;">${escapeHtml(post.author_name || "익명 농가")} · ${escapeHtml(dateStr)}</span>
+        </div>
+        <div style="font-weight:bold; font-size:15px; margin-bottom:6px;">${escapeHtml(post.title)}</div>
+        <div style="font-size:14px; color:#333; white-space:pre-wrap; line-height:1.45;">${escapeHtml(post.content)}</div>
+        ${canDelete ? `<div style="text-align:right; margin-top:8px;"><button type="button" onclick="deleteCommunityPost('${safeId}')" style="background:#ffebee; color:#c62828; border:none; border-radius:6px; padding:4px 10px; font-size:12px; cursor:pointer;">삭제</button></div>` : ""}
+
+        <div style="margin-top:10px; padding-top:10px; border-top:1px solid #f0f0f0;">
+          <div style="font-size:12px; font-weight:700; color:#555; margin-bottom:6px;">💬 댓글 ${postComments.length}</div>
+          <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;">
+            ${commentsHtml || `<div style="font-size:12px; color:#999;">첫 댓글을 남겨 보세요.</div>`}
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input id="comment-author-${safeId}" type="text" value="${savedNick}" placeholder="닉네임" style="width:84px; flex-shrink:0; height:36px; padding:0 8px; border:1px solid #ddd; border-radius:8px; font-size:12px;" />
+            <input id="comment-input-${safeId}" type="text" placeholder="댓글을 입력하세요..." onkeydown="if(event.key==='Enter') saveCommunityComment('${safeId}')" style="flex:1; min-width:0; height:36px; padding:0 10px; border:1px solid #ddd; border-radius:8px; font-size:13px;" />
+            <button type="button" onclick="saveCommunityComment('${safeId}')" style="height:36px; padding:0 12px; background:#2e7d32; color:#fff; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; flex-shrink:0;">등록</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
 
     async function saveCommunityPost() {
       const category = document.getElementById("comm-category").value;
@@ -2054,7 +2104,7 @@ async function loadCommunityPosts() {
       loadCommunityPosts();
     }
 
-    async function deleteCommunityPost(id) {
+   async function deleteCommunityPost(id) {
       if (!confirm("이 게시글을 삭제할까요?")) return;
       const { error } = await sb.from("community_posts").delete().eq("id", id);
       if (error) {
@@ -2062,6 +2112,48 @@ async function loadCommunityPosts() {
         return;
       }
       showToast("게시글이 삭제되었습니다.");
+      loadCommunityPosts();
+    }
+
+    async function saveCommunityComment(postId) {
+      const inputEl = document.getElementById(`comment-input-${postId}`);
+      const authorEl = document.getElementById(`comment-author-${postId}`);
+      const content = (inputEl?.value || "").trim();
+      const author_name = (authorEl?.value || document.getElementById("comm-author")?.value || "").trim() || "익명 농가";
+
+      if (!content) {
+        showToast("댓글 내용을 입력해 주세요.");
+        return;
+      }
+
+      const { data: userData } = await sb.auth.getUser();
+      if (!userData?.user) {
+        showToast("로그인한 사용자만 댓글을 작성할 수 있습니다.");
+        return;
+      }
+
+      const { error } = await sb
+        .from("community_comments")
+        .insert([{ post_id: postId, user_id: userData.user.id, author_name, content }]);
+
+      if (error) {
+        showToast("댓글 등록 실패: " + error.message);
+        return;
+      }
+
+      if (inputEl) inputEl.value = "";
+      showToast("댓글이 등록되었습니다.");
+      loadCommunityPosts();
+    }
+
+    async function deleteCommunityComment(commentId) {
+      if (!confirm("이 댓글을 삭제할까요?")) return;
+      const { error } = await sb.from("community_comments").delete().eq("id", commentId);
+      if (error) {
+        showToast("댓글 삭제 실패: " + error.message);
+        return;
+      }
+      showToast("댓글이 삭제되었습니다.");
       loadCommunityPosts();
     }
 
